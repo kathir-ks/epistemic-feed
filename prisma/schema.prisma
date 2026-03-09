@@ -1,0 +1,176 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/client"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// --- Knowledge Graph ---
+
+model KnowledgeNode {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String?
+  type        String   // TOPIC | CONCEPT
+  depthLevel  Int      @default(1)
+  strength    Float    @default(0.0)
+  parentId    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  parent   KnowledgeNode?  @relation("NodeHierarchy", fields: [parentId], references: [id])
+  children KnowledgeNode[] @relation("NodeHierarchy")
+
+  outgoingEdges KnowledgeEdge[] @relation("EdgeSource")
+  incomingEdges KnowledgeEdge[] @relation("EdgeTarget")
+
+  contentLinks  ContentNode[]
+  conversations Conversation[]
+
+  @@index([type])
+  @@index([parentId])
+}
+
+model KnowledgeEdge {
+  id          String   @id @default(cuid())
+  sourceId    String
+  targetId    String
+  type        String   // RELATES_TO | PREREQUISITE | PART_OF | APPLIES_TO
+  weight      Float    @default(0.5)
+  aiGenerated Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  source KnowledgeNode @relation("EdgeSource", fields: [sourceId], references: [id], onDelete: Cascade)
+  target KnowledgeNode @relation("EdgeTarget", fields: [targetId], references: [id], onDelete: Cascade)
+
+  @@unique([sourceId, targetId, type])
+  @@index([sourceId])
+  @@index([targetId])
+}
+
+// --- Content ---
+
+model Content {
+  id          String   @id @default(cuid())
+  title       String
+  url         String   @unique
+  sourceId    String?
+  sourceType  String   // ARTICLE | PAPER | VIDEO | WIKI | FORUM | MANUAL
+  summary     String?
+  rawText     String?
+  depthLevel  Int      @default(1)
+  quality     Float?
+  aiGenerated Boolean  @default(false)
+  metadata    String?  // JSON string (SQLite doesn't have native JSON)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  source        Source?        @relation(fields: [sourceId], references: [id])
+  nodeLinks     ContentNode[]
+  feedItems     FeedItem[]
+  interactions  Interaction[]
+  conversations Conversation[]
+
+  @@index([sourceType])
+  @@index([depthLevel])
+}
+
+model ContentNode {
+  contentId String
+  nodeId    String
+  relevance Float  @default(0.5)
+
+  content Content       @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  node    KnowledgeNode @relation(fields: [nodeId], references: [id], onDelete: Cascade)
+
+  @@id([contentId, nodeId])
+}
+
+// --- Feed ---
+
+model FeedItem {
+  id             String   @id @default(cuid())
+  contentId      String
+  relevanceScore Float
+  noveltyScore   Float
+  category       String   // INTEREST | ADJACENT | SERENDIPITOUS
+  served         Boolean  @default(false)
+  createdAt      DateTime @default(now())
+
+  content Content @relation(fields: [contentId], references: [id], onDelete: Cascade)
+
+  @@index([served])
+  @@index([category])
+  @@index([createdAt])
+}
+
+// --- User Interaction ---
+
+model Interaction {
+  id        String   @id @default(cuid())
+  contentId String
+  action    String   // READ | SKIPPED | BOOKMARKED | DEEP_DIVED | DISMISSED
+  duration  Int?     // seconds
+  createdAt DateTime @default(now())
+
+  content Content @relation(fields: [contentId], references: [id], onDelete: Cascade)
+
+  @@index([contentId])
+  @@index([action])
+  @@index([createdAt])
+}
+
+// --- Chat / Q&A ---
+
+model Conversation {
+  id        String   @id @default(cuid())
+  contentId String?
+  nodeId    String?
+  title     String?
+  createdAt DateTime @default(now())
+
+  content  Content?       @relation(fields: [contentId], references: [id])
+  node     KnowledgeNode? @relation(fields: [nodeId], references: [id])
+  messages Message[]
+}
+
+model Message {
+  id             String   @id @default(cuid())
+  conversationId String
+  role           String   // USER | ASSISTANT
+  content        String
+  createdAt      DateTime @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId])
+}
+
+// --- Content Sources ---
+
+model Source {
+  id             String    @id @default(cuid())
+  name           String
+  type           String    // RSS | YOUTUBE | ARXIV | REDDIT | HACKERNEWS | WEB
+  url            String
+  config         String?   // JSON string
+  crawlFrequency Int       @default(360) // minutes
+  lastCrawledAt  DateTime?
+  active         Boolean   @default(true)
+  createdAt      DateTime  @default(now())
+
+  contents Content[]
+
+  @@index([type])
+  @@index([active])
+}
+
+// --- App Settings ---
+
+model Setting {
+  key   String @id
+  value String // JSON string
+}
