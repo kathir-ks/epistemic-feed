@@ -6,6 +6,7 @@ interface Settings {
   aiProviders: {
     claude: { apiKey: string; model: string; enabled: boolean };
     openai: { apiKey: string; model: string; enabled: boolean };
+    openrouter: { apiKey: string; model: string; enabled: boolean };
     ollama: { baseUrl: string; model: string; enabled: boolean };
   };
   feedRatios: {
@@ -25,6 +26,11 @@ const defaultSettings: Settings = {
   aiProviders: {
     claude: { apiKey: "", model: "claude-sonnet-4-20250514", enabled: false },
     openai: { apiKey: "", model: "gpt-4o-mini", enabled: false },
+    openrouter: {
+      apiKey: "",
+      model: "deepseek/deepseek-chat-v3-0324:free",
+      enabled: false,
+    },
     ollama: {
       baseUrl: "http://localhost:11434",
       model: "llama3",
@@ -208,6 +214,85 @@ export function SettingsView() {
                 className="bg-background border border-border rounded px-3 py-2 text-sm focus:outline-none focus:border-accent"
               />
             </div>
+          </div>
+
+          {/* OpenRouter */}
+          <div className="p-4 border border-border rounded-lg">
+            <div className="flex items-center justify-between mb-3">
+              <div>
+                <span className="font-semibold text-sm">OpenRouter</span>
+                <span className="ml-2 text-xs text-interest">(free models available)</span>
+              </div>
+              <label className="flex items-center gap-2 text-xs">
+                <input
+                  type="checkbox"
+                  checked={settings.aiProviders.openrouter.enabled}
+                  onChange={(e) =>
+                    setSettings({
+                      ...settings,
+                      aiProviders: {
+                        ...settings.aiProviders,
+                        openrouter: {
+                          ...settings.aiProviders.openrouter,
+                          enabled: e.target.checked,
+                        },
+                      },
+                    })
+                  }
+                />
+                Enabled
+              </label>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <input
+                type="password"
+                value={settings.aiProviders.openrouter.apiKey}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    aiProviders: {
+                      ...settings.aiProviders,
+                      openrouter: {
+                        ...settings.aiProviders.openrouter,
+                        apiKey: e.target.value,
+                      },
+                    },
+                  })
+                }
+                placeholder="API Key"
+                className="bg-background border border-border rounded px-3 py-2 text-sm focus:outline-none focus:border-accent"
+              />
+              <select
+                value={settings.aiProviders.openrouter.model}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    aiProviders: {
+                      ...settings.aiProviders,
+                      openrouter: {
+                        ...settings.aiProviders.openrouter,
+                        model: e.target.value,
+                      },
+                    },
+                  })
+                }
+                className="bg-background border border-border rounded px-3 py-2 text-sm focus:outline-none focus:border-accent"
+              >
+                <option value="deepseek/deepseek-chat-v3-0324:free">DeepSeek V3 (free)</option>
+                <option value="google/gemma-3-27b-it:free">Gemma 3 27B (free)</option>
+                <option value="google/gemini-2.0-flash-exp:free">Gemini 2.0 Flash (free)</option>
+                <option value="meta-llama/llama-4-maverick:free">Llama 4 Maverick (free)</option>
+                <option value="meta-llama/llama-4-scout:free">Llama 4 Scout (free)</option>
+                <option value="microsoft/phi-4-reasoning-plus:free">Phi-4 Reasoning+ (free)</option>
+                <option value="mistralai/mistral-small-3.1-24b-instruct:free">Mistral Small 3.1 (free)</option>
+                <option value="nvidia/llama-3.1-nemotron-ultra-253b-v1:free">Nemotron Ultra 253B (free)</option>
+                <option value="qwen/qwen3-235b-a22b:free">Qwen3 235B (free)</option>
+              </select>
+            </div>
+            <p className="text-xs text-muted mt-2">
+              Free tier requires an API key from openrouter.ai (no credit card needed).
+              Select a free model above or type any OpenRouter model ID.
+            </p>
           </div>
 
           {/* Ollama */}

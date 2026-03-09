@@ -35,11 +35,14 @@ export type AITask =
   | "explain"
   | "chat";
 
+export type ProviderName = "claude" | "openai" | "ollama" | "openrouter";
+
 export interface AIConfig {
   providers: {
     claude?: { apiKey: string; model?: string };
     openai?: { apiKey: string; model?: string };
     ollama?: { baseUrl: string; model?: string };
+    openrouter?: { apiKey: string; model?: string };
   };
-  taskAssignment: Record<AITask, "claude" | "openai" | "ollama">;
+  taskAssignment: Record<AITask, ProviderName>;
 }

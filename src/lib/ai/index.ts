@@ -1,12 +1,13 @@
-import type { AIProvider, AITask, AIConfig } from "./types";
+import type { AIProvider, AITask, AIConfig, ProviderName } from "./types";
 import { ClaudeProvider } from "./providers/claude";
 import { OpenAIProvider } from "./providers/openai";
 import { OllamaProvider } from "./providers/ollama";
+import { OpenRouterProvider } from "./providers/openrouter";
 
 const providers = new Map<string, AIProvider>();
 
 function getOrCreateProvider(
-  name: "claude" | "openai" | "ollama",
+  name: ProviderName,
   config: AIConfig
 ): AIProvider {
   const existing = providers.get(name);
@@ -25,6 +26,12 @@ function getOrCreateProvider(
       const cfg = config.providers.openai;
       if (!cfg?.apiKey) throw new Error("OpenAI API key not configured");
       provider = new OpenAIProvider(cfg.apiKey, cfg.model);
+      break;
+    }
+    case "openrouter": {
+      const cfg = config.providers.openrouter;
+      if (!cfg?.apiKey) throw new Error("OpenRouter API key not configured");
+      provider = new OpenRouterProvider(cfg.apiKey, cfg.model);
       break;
     }
     case "ollama": {
@@ -77,6 +84,24 @@ export function getDefaultConfig(): AIConfig {
       config.taskAssignment.extractConcepts = "openai";
       config.taskAssignment.suggestConnections = "openai";
       config.taskAssignment.generateQueries = "openai";
+    }
+  }
+
+  if (process.env.OPENROUTER_API_KEY) {
+    config.providers.openrouter = {
+      apiKey: process.env.OPENROUTER_API_KEY,
+      model: process.env.OPENROUTER_MODEL,
+    };
+    // OpenRouter with free models is a good default when no paid providers are set
+    if (!config.providers.claude && !config.providers.openai) {
+      config.taskAssignment.explain = "openrouter";
+      config.taskAssignment.chat = "openrouter";
+      config.taskAssignment.summarize = "openrouter";
+      config.taskAssignment.extractConcepts = "openrouter";
+      config.taskAssignment.suggestConnections = "openrouter";
+      config.taskAssignment.generateQueries = "openrouter";
+      config.taskAssignment.score = "openrouter";
+      config.taskAssignment.classifyDepth = "openrouter";
     }
   }
 
