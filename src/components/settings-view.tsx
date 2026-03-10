@@ -7,6 +7,7 @@ interface Settings {
     claude: { apiKey: string; model: string; enabled: boolean };
     openai: { apiKey: string; model: string; enabled: boolean };
     ollama: { baseUrl: string; model: string; enabled: boolean };
+    gemini: { apiKey: string; model: string; enabled: boolean };
   };
   feedRatios: {
     interest: number;
@@ -30,6 +31,7 @@ const defaultSettings: Settings = {
       model: "llama3",
       enabled: true,
     },
+    gemini: { apiKey: "", model: "gemini-2.0-flash", enabled: false },
   },
   feedRatios: {
     interest: 70,
@@ -272,6 +274,78 @@ export function SettingsView() {
                 className="bg-background border border-border rounded px-3 py-2 text-sm focus:outline-none focus:border-accent"
               />
             </div>
+          </div>
+
+          {/* Gemini */}
+          <div className="p-4 border border-border rounded-lg">
+            <div className="flex items-center justify-between mb-3">
+              <span className="font-semibold text-sm">Gemini (Google)</span>
+              <label className="flex items-center gap-2 text-xs">
+                <input
+                  type="checkbox"
+                  checked={settings.aiProviders.gemini.enabled}
+                  onChange={(e) =>
+                    setSettings({
+                      ...settings,
+                      aiProviders: {
+                        ...settings.aiProviders,
+                        gemini: {
+                          ...settings.aiProviders.gemini,
+                          enabled: e.target.checked,
+                        },
+                      },
+                    })
+                  }
+                />
+                Enabled
+              </label>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <input
+                type="password"
+                value={settings.aiProviders.gemini.apiKey}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    aiProviders: {
+                      ...settings.aiProviders,
+                      gemini: {
+                        ...settings.aiProviders.gemini,
+                        apiKey: e.target.value,
+                      },
+                    },
+                  })
+                }
+                placeholder="API Key"
+                className="bg-background border border-border rounded px-3 py-2 text-sm focus:outline-none focus:border-accent"
+              />
+              <select
+                value={settings.aiProviders.gemini.model}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    aiProviders: {
+                      ...settings.aiProviders,
+                      gemini: {
+                        ...settings.aiProviders.gemini,
+                        model: e.target.value,
+                      },
+                    },
+                  })
+                }
+                className="bg-background border border-border rounded px-3 py-2 text-sm focus:outline-none focus:border-accent"
+              >
+                <option value="gemini-2.5-pro">Gemini 2.5 Pro (5 RPM)</option>
+                <option value="gemini-2.5-flash">Gemini 2.5 Flash (10 RPM)</option>
+                <option value="gemini-2.0-flash">Gemini 2.0 Flash (10 RPM)</option>
+                <option value="gemini-2.0-flash-lite">Gemini 2.0 Flash Lite (15 RPM)</option>
+                <option value="gemini-1.5-pro">Gemini 1.5 Pro (5 RPM)</option>
+                <option value="gemini-1.5-flash">Gemini 1.5 Flash (10 RPM)</option>
+              </select>
+            </div>
+            <p className="text-xs text-muted mt-2">
+              Free tier with rate limits. Get a key at ai.google.dev
+            </p>
           </div>
         </div>
       </section>

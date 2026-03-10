@@ -25,6 +25,8 @@ export interface AIProvider {
   embed?(text: string): Promise<number[]>;
 }
 
+export type ProviderName = "claude" | "openai" | "ollama" | "gemini";
+
 export type AITask =
   | "score"
   | "summarize"
@@ -35,11 +37,30 @@ export type AITask =
   | "explain"
   | "chat";
 
+export interface GeminiModelConfig {
+  rpm: number;
+  rpd: number;
+}
+
 export interface AIConfig {
   providers: {
     claude?: { apiKey: string; model?: string };
     openai?: { apiKey: string; model?: string };
     ollama?: { baseUrl: string; model?: string };
+    gemini?: {
+      apiKey: string;
+      model?: string;
+      modelOverrides?: Record<AITask, string>;
+    };
   };
-  taskAssignment: Record<AITask, "claude" | "openai" | "ollama">;
+  taskAssignment: Record<AITask, ProviderName>;
+  fallbackChain?: ProviderName[];
+}
+
+export interface RateLimitStatus {
+  model: string;
+  rpm: { used: number; limit: number };
+  rpd: { used: number; limit: number };
+  available: boolean;
+  nextAvailableIn?: number; // ms until next request allowed
 }
