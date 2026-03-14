@@ -23,11 +23,30 @@ export class GeminiProvider implements AIProvider {
     this.model = model ?? DEFAULT_MODEL;
   }
 
+  private isGemmaModel(): boolean {
+    return this.model.startsWith("gemma-");
+  }
+
   private formatContents(params: CompletionParams) {
-    return params.messages.map((m) => ({
+    const contents = params.messages.map((m) => ({
       role: m.role === "assistant" ? ("model" as const) : ("user" as const),
       parts: [{ text: m.content }],
     }));
+
+    // Gemma models don't support systemInstruction — prepend as a user message
+    if (this.isGemmaModel() && params.system) {
+      contents.unshift({
+        role: "user" as const,
+        parts: [{ text: `[System Instructions]\n${params.system}` }],
+      });
+      // Add a model ack so the conversation alternates correctly
+      contents.splice(1, 0, {
+        role: "model" as const,
+        parts: [{ text: "Understood. I will follow these instructions." }],
+      });
+    }
+
+    return contents;
   }
 
   async complete(params: CompletionParams): Promise<CompletionResult> {
@@ -46,7 +65,7 @@ export class GeminiProvider implements AIProvider {
         model: this.model,
         contents: this.formatContents(params),
         config: {
-          systemInstruction: params.system,
+          ...(this.isGemmaModel() ? {} : { systemInstruction: params.system }),
           maxOutputTokens: params.maxTokens ?? 2048,
           temperature: params.temperature ?? 0.7,
         },
@@ -90,7 +109,7 @@ export class GeminiProvider implements AIProvider {
         model: this.model,
         contents: this.formatContents(params),
         config: {
-          systemInstruction: params.system,
+          ...(this.isGemmaModel() ? {} : { systemInstruction: params.system }),
           maxOutputTokens: params.maxTokens ?? 2048,
           temperature: params.temperature ?? 0.7,
         },

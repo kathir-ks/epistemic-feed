@@ -341,6 +341,12 @@ export function SettingsView() {
                 <option value="gemini-2.0-flash-lite">Gemini 2.0 Flash Lite (15 RPM)</option>
                 <option value="gemini-1.5-pro">Gemini 1.5 Pro (5 RPM)</option>
                 <option value="gemini-1.5-flash">Gemini 1.5 Flash (10 RPM)</option>
+                <optgroup label="Gemma 3 (via Gemini API)">
+                  <option value="gemma-3-27b-it">Gemma 3 27B IT (30 RPM)</option>
+                  <option value="gemma-3-12b-it">Gemma 3 12B IT (30 RPM)</option>
+                  <option value="gemma-3-4b-it">Gemma 3 4B IT (30 RPM)</option>
+                  <option value="gemma-3-1b-it">Gemma 3 1B IT (30 RPM)</option>
+                </optgroup>
               </select>
             </div>
             <p className="text-xs text-muted mt-2">

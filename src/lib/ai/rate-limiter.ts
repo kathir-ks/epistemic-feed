@@ -13,6 +13,11 @@ const GEMINI_LIMITS: Record<string, ModelLimits> = {
   "gemini-2.0-flash-lite": { rpm: 15, rpd: 1000 },
   "gemini-1.5-pro": { rpm: 5, rpd: 100 },
   "gemini-1.5-flash": { rpm: 10, rpd: 250 },
+  // Gemma 3 models (served via Gemini API)
+  "gemma-3-27b-it": { rpm: 30, rpd: 14400 },
+  "gemma-3-12b-it": { rpm: 30, rpd: 14400 },
+  "gemma-3-4b-it": { rpm: 30, rpd: 14400 },
+  "gemma-3-1b-it": { rpm: 30, rpd: 14400 },
 };
 
 const DEFAULT_LIMITS: ModelLimits = { rpm: 5, rpd: 100 };
