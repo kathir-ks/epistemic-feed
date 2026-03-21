@@ -9,7 +9,7 @@ interface SourcesViewProps {
   stats: { totalContent: number; pendingFeed: number };
 }
 
-const sourceTypes = ["RSS", "YOUTUBE", "ARXIV", "REDDIT", "HACKERNEWS", "WEB"] as const;
+const sourceTypes = ["RSS", "YOUTUBE", "ARXIV", "REDDIT", "HACKERNEWS", "WEB", "WIKIPEDIA"] as const;
 
 export function SourcesView({ sources, stats }: SourcesViewProps) {
   const [showForm, setShowForm] = useState(false);

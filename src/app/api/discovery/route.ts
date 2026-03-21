@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { SearxngClient } from "@/lib/discovery/searxng";
 import { snowballCrawl } from "@/lib/discovery/snowball";
 import { crawlRssSource } from "@/lib/discovery/rss";
+import { crawlWikipediaSource } from "@/lib/discovery/wikipedia";
 import { generateFeed } from "@/lib/discovery/feed-generator";
 
 export async function GET() {
@@ -45,6 +46,14 @@ export async function POST(req: NextRequest) {
       });
       for (const source of rssSources) {
         result.indexed += await crawlRssSource(source.id);
+      }
+
+      // Crawl all active Wikipedia sources
+      const wikiSources = await prisma.source.findMany({
+        where: { active: true, type: "WIKIPEDIA" },
+      });
+      for (const source of wikiSources) {
+        result.indexed += await crawlWikipediaSource(source.id);
       }
       break;
     }
